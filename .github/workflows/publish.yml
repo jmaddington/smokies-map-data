@@ -1,0 +1,25 @@
+name: Publish verified topo v1
+on:
+  push:
+    branches: [publish-v1]
+    paths: ['upload/topo.part-*']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify original database and generate manifest
+        run: |
+          cat upload/topo.part-* > topo.mbtiles
+          echo 'ad90f4b7923dfc8bc4db6cda6946ebc20b7ba085f6ebd822838e9f6cc531771e  topo.mbtiles' | sha256sum -c -
+          python3 prepare.py 1
+      - name: Upload both assets to the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh release view v1 --json isDraft -q .isDraft)" = true
+          gh release upload v1 topo.mbtiles map.json
