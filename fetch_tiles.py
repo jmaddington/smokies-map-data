@@ -41,6 +41,7 @@ def main():
             if i % 1000 == 0: db.commit(); print(i, f"{time.time() - start:.0f}s", len(failed), "failed", flush=True)
     for kv in {"name": "Smokies USGS Topo", "format": "jpg", "minzoom": "6", "maxzoom": "16", "type": "baselayer",
                "bounds": '-83.98306,35.39851,-83.00499,35.82502', "attribution": "USGS The National Map"}.items():
+        if db.execute("SELECT value FROM metadata WHERE name=?", (kv[0],)).fetchone() == (kv[1],): continue
         db.execute("INSERT OR REPLACE INTO metadata VALUES(?,?)", kv)
     db.commit()
     print("done", db.execute("SELECT count(*), sum(length(tile_data))/1000000 FROM tiles").fetchone(), "failed", len(failed), failed[:5])
